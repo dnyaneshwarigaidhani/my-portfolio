@@ -31,76 +31,10 @@
   --c-nav-pill:   rgba(13,32,32,0.60);
 }
 
-.theme-light {
-  --c-bg:         #f0fafa;
-  --c-bg-alt:     #dff0f0;
-  --c-card:       #ffffff;
-  --c-card-dark:  #cce8e8;
-  --c-period:     rgba(0,130,143,0.10);
-  --c-tech:       rgba(0,130,143,0.08);
-  --c-text1:      #082020;
-  --c-text2:      #163535;
-  --c-m70:        rgba(8,32,32,0.75);
-  --c-m60:        rgba(8,32,32,0.65);
-  --c-m50:        rgba(8,32,32,0.55);
-  --c-m40:        rgba(8,32,32,0.45);
-  --c-m30:        rgba(8,32,32,0.35);
-  --c-m25:        rgba(8,32,32,0.28);
-  --c-border:     rgba(0,130,143,0.25);
-  --c-border-h:   rgba(0,130,143,0.60);
-  --c-border-th:  rgba(0,130,143,0.13);
-  --c-nav:        rgba(240,250,250,0.96);
-  --c-input:      rgba(255,255,255,0.85);
-  --c-dot:        #f0fafa;
-  --c-icon-bg:    rgba(255,255,255,0.70);
-  --c-date-bg:    rgba(255,255,255,0.55);
-  --c-nav-pill:   rgba(220,242,242,0.65);
-}
 
-/* ── Animated pill border — rotating gradient technique ── */
+/* ── Stale keyframe kept for compat — no longer used ── */
 @keyframes nav-spin {
   to { transform: rotate(360deg); }
-}
-
-/* 1. Outer wrapper: clips everything to pill shape */
-.nav-pill-wrapper {
-  position: relative;
-  border-radius: 9999px;
-  padding: 2px;          /* ← border thickness */
-  overflow: hidden;
-  display: inline-flex;
-}
-
-/* 2. The spinning gradient sits behind everything */
-.nav-pill-spinner {
-  position: absolute;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
-  background: conic-gradient(
-    from 0deg,
-    #00828F 0%,
-    #E9B769 25%,
-    #CBDFD9 50%,
-    #E9B769 75%,
-    #00828F 100%
-  );
-  animation: nav-spin 5s linear infinite;
-  z-index: 0;
-}
-
-/* 3. Inner pill: the actual visible background, sits above spinner */
-.nav-pill-inner {
-  position: relative;
-  z-index: 1;
-  border-radius: 9999px;
-  background: var(--c-nav-pill);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 20px;
 }
 
 
@@ -173,4 +107,451 @@ body {
 /* Smooth theme transitions on all cards */
 .theme-dark *, .theme-light * {
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ESDS-STYLE ANIMATION SYSTEM
+   ═══════════════════════════════════════════════════════ */
+
+/* ── 1. Shimmer / Glowing gradient text animation ───── */
+@keyframes shimmer-text {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    #00828F 0%,
+    #E9B769 25%,
+    #CBDFD9 50%,
+    #E9B769 75%,
+    #00828F 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer-text 4s linear infinite;
+}
+
+/* ── 2. ESDS-style Beam border card on hover (@property --beam-angle) ── */
+/* Uses CSS @property so the gradient angle spins smoothly while the card
+   border box itself stays 100% straight and aligned to rounded corners. */
+@property --beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes esds-beam-spin {
+  from { --beam-angle: 0deg; }
+  to   { --beam-angle: 360deg; }
+}
+
+.glow-card {
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Crisp 2px sweeping border beam */
+.glow-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent               0deg,
+    transparent             190deg,
+    rgba(0,130,143,0.35)    230deg,
+    #00828F                 265deg,
+    #00e5f5                 295deg,
+    #E9B769                 322deg,
+    #fff8e7                 338deg,
+    #E9B769                 350deg,
+    rgba(0,130,143,0.4)     358deg,
+    transparent             360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  animation: esds-beam-spin 2.4s linear infinite;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Soft ESDS blurred outer aura following the same beam angle */
+.glow-card::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  padding: 3px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 210deg,
+    rgba(0,229,245,0.45) 295deg,
+    rgba(233,183,105,0.45) 335deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  filter: blur(8px);
+  opacity: 0;
+  animation: esds-beam-spin 2.4s linear infinite;
+  transition: opacity 0.3s ease;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.glow-card:hover::before,
+.glow-card:hover::after {
+  opacity: 1;
+}
+
+.glow-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.glow-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 50px rgba(0,130,143,0.18);
+}
+
+/* ── ESDS Pill Button Rotating Beam (.es-btn-beam) ── */
+.es-btn-beam {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9999px;
+  background: transparent;
+  transition: transform 0.25s ease;
+}
+.es-btn-beam:hover {
+  transform: scale(1.05);
+}
+.es-btn-beam:active {
+  transform: scale(0.96);
+}
+.es-btn-beam::before,
+.es-btn-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(0,130,143,0.15) 0%,
+    rgba(0,130,143,0.20) 50%,
+    #00828F 68%,
+    #00e5f5 80%,
+    #E9B769 90%,
+    #fff8e7 96%,
+    rgba(0,130,143,0.15) 100%
+  );
+  animation: esds-beam-spin 2.8s linear infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+.es-btn-beam::before {
+  filter: blur(12px);
+  opacity: 0.55;
+}
+.es-btn-beam > .es-btn-inner {
+  position: relative;
+  z-index: 1;
+  border-radius: 9999px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* ── 3. Floating / levitate animation ───────────────── */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0px);   }
+  50%       { transform: translateY(-12px); }
+}
+.float-anim {
+  animation: float-y 4s ease-in-out infinite;
+}
+.float-anim-slow {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+/* ── 4. Pulse glow (like ESDS highlight blobs) ──────── */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.12; transform: scale(1); }
+  50%       { opacity: 0.25; transform: scale(1.08); }
+}
+.pulse-orb {
+  animation: pulse-glow 6s ease-in-out infinite;
+}
+
+/* ── 5. Slide-in-up with stagger (section entry) ────── */
+@keyframes slide-up-fade {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+.slide-up { animation: slide-up-fade 0.65s ease both; }
+.delay-100 { animation-delay: 0.1s; }
+.delay-200 { animation-delay: 0.2s; }
+.delay-300 { animation-delay: 0.3s; }
+.delay-400 { animation-delay: 0.4s; }
+.delay-500 { animation-delay: 0.5s; }
+
+/* ── 6. Skill tag pulse on hover ─────────────────────── */
+.skill-tag {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  cursor: default;
+}
+.skill-tag:hover {
+  transform: scale(1.1) translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,130,143,0.3);
+}
+
+/* ── 7. Section divider line shimmer ────────────────── */
+@keyframes line-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.shimmer-line {
+  background: linear-gradient(90deg, transparent, #00828F, #E9B769, #00828F, transparent);
+  background-size: 200% 100%;
+  animation: line-shimmer 3s linear infinite;
+}
+
+/* ── 8. ESDS-style number counter glow ──────────────── */
+@keyframes count-glow {
+  0%, 100% { text-shadow: 0 0 10px rgba(233,183,105,0.4); }
+  50%       { text-shadow: 0 0 25px rgba(233,183,105,0.8), 0 0 40px rgba(233,183,105,0.3); }
+}
+.count-glow {
+  animation: count-glow 2.5s ease-in-out infinite;
+}
+
+/* ── 9. Gradient border on focus / hover for inputs ─── */
+.input-gradient-border {
+  border: 1.5px solid var(--c-border);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.input-gradient-border:focus {
+  outline: none;
+  border-color: #00828F;
+  box-shadow: 0 0 0 3px rgba(0,130,143,0.18);
+}
+
+/* ── 10. Staggered card entrance via CSS ─────────────── */
+@keyframes card-pop {
+  0%   { opacity: 0; transform: translateY(32px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+.card-pop { animation: card-pop 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+
+/* ── 11. Cursor glow (applied to .cursor-glow-container) */
+.cursor-glow-container {
+  cursor: none;
+}
+
+/* ── 12. Active nav link underline sweep ────────────── */
+.nav-link-hover::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -4px;
+  width: 0; height: 2px;
+  background: linear-gradient(90deg, #00828F, #E9B769);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+.nav-link-hover:hover::after,
+.nav-link-hover.active-link::after {
+  width: 100%;
+}
+
+/* ══════════════════════════════════════════════════════
+   NAVBAR PILL — ESDS --beam-angle rotating beam border
+   ══════════════════════════════════════════════════════ */
+
+.nav-pill-wrapper {
+  position: relative;
+  border-radius: 9999px;
+  padding: 2px;
+  display: inline-flex;
+  background: transparent;
+}
+
+.nav-pill-wrapper::before,
+.nav-pill-wrapper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    rgba(0,130,143,0.18) 0%,
+    rgba(0,130,143,0.22) 52%,
+    #00828F 68%,
+    #00e5f5 80%,
+    #E9B769 90%,
+    #fff8e7 96%,
+    rgba(0,130,143,0.18) 100%
+  );
+  animation: esds-beam-spin 3.2s linear infinite;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.nav-pill-wrapper::before {
+  filter: blur(12px);
+  opacity: 0.45;
+}
+
+.nav-pill-inner {
+  position: relative;
+  z-index: 2;
+  border-radius: 9999px;
+  background: #0b1c1c;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 20px;
+}
+
+/* ══════════════════════════════════════════════════════
+   LOGO IMAGE — Vivid rotating beam animation on border
+   ══════════════════════════════════════════════════════ */
+.logo-beam-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  padding: 2px;
+  overflow: hidden;
+  /* Always-on dim teal ring as base */
+  background: rgba(0,130,143,0.25);
+}
+
+/* Bright sweeping beam — vivid teal→cyan→amber→white comet */
+.logo-beam-layer {
+  position: absolute;
+  inset: -60%;
+  width: 220%;
+  height: 220%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0,130,143,0.10)    0deg,
+    rgba(0,130,143,0.10)   30deg,
+    rgba(0,130,143,0.25)   90deg,
+    rgba(0,130,143,0.60)  180deg,
+    #00828F               240deg,
+    #00e5f5               275deg,
+    #E9B769               305deg,
+    #fff8e7               320deg,
+    #E9B769               333deg,
+    #00e5f5               345deg,
+    #00828F               355deg,
+    rgba(0,130,143,0.10)  360deg
+  );
+  animation: logo-spin 1.8s linear infinite;
+  z-index: 1;
+}
+
+@keyframes logo-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.logo-beam-inner {
+  position: relative;
+  z-index: 2;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+}
+
+
+/* ══════════════════════════════════════════════════════
+   PROFILE PHOTO — Circular beam animation (teal→cyan→amber→white)
+   Same sweep as logo beam but fully circular (border-radius: 50%)
+   ══════════════════════════════════════════════════════ */
+.profile-beam-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  padding: 3px;
+  overflow: hidden;
+  /* Always-on dim teal base ring */
+  background: rgba(0,130,143,0.25);
+}
+
+/* Bright comet beam — spins around the circle */
+.profile-beam-layer {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0,130,143,0.10)    0deg,
+    rgba(0,130,143,0.10)   30deg,
+    rgba(0,130,143,0.25)   90deg,
+    rgba(0,130,143,0.55)  175deg,
+    #00828F               230deg,
+    #00e5f5               265deg,
+    #E9B769               295deg,
+    #fff8e7               312deg,
+    #E9B769               328deg,
+    #00e5f5               342deg,
+    #00828F               355deg,
+    rgba(0,130,143,0.10)  360deg
+  );
+  animation: logo-spin 2s linear infinite;
+  z-index: 1;
+}
+
+.profile-beam-inner {
+  position: relative;
+  z-index: 2;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  background: var(--c-bg);
+}
+
+/* ══════════════════════════════════════════════════════
+   SOCIAL ICON BADGES — Circular border + opacity + glow
+   Used consistently across Hero, Contact, and Footer
+   ══════════════════════════════════════════════════════ */
+.social-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(0, 130, 143, 0.38);
+  background-color: rgba(13, 32, 32, 0.7);
+  color: var(--c-text2);
+  opacity: 0.75;
+  transition: transform 0.25s ease, opacity 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.social-icon-btn:hover {
+  opacity: 1;
+  color: #E9B769;
+  border-color: rgba(233, 183, 105, 0.75);
+  background-color: rgba(0, 130, 143, 0.16);
+  box-shadow: 0 0 18px rgba(0, 130, 143, 0.4), inset 0 0 8px rgba(233, 183, 105, 0.15);
 }

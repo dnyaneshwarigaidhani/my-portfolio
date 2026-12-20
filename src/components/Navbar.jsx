@@ -1,23 +1,21 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-scroll";
 import { HiMenuAlt3, HiX } from "react-icons/hi";
-import { FaSun, FaMoon } from "react-icons/fa";
-import { useTheme } from "../context/ThemeContext";
+import { FaFileAlt } from "react-icons/fa";
 
 const navLinks = [
-  { label: "About", to: "about" },
-  { label: "Education", to: "education" },
-  { label: "Experience", to: "experience" },
-  { label: "Projects", to: "projects" },
-  { label: "Skills", to: "skills" },
+  { label: "About",          to: "about" },
+  { label: "Education",      to: "education" },
+  { label: "Experience",     to: "experience" },
+  { label: "Projects",       to: "projects" },
+  { label: "Skills",         to: "skills" },
   { label: "Certifications", to: "certifications" },
-  { label: "Contact", to: "contact" },
+  { label: "Contact",        to: "contact" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ onOpenResume }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
@@ -35,22 +33,23 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
 
-          {/* ── Logo with DG image ── */}
-          <Link to="hero" smooth={true} duration={500} className="cursor-pointer flex items-center gap-2">
-            <img
-              src="/dg-logo.png"
-              alt="DG"
-              className="h-9 w-9 rounded-2xl object-contain border border-[#00828F]/30 bg-white p-0.5 shadow-sm shadow-[#00828F]/20"
-            />
-            <span className="text-lg font-bold gradient-text hidden sm:block">DG</span>
+          {/* ── Logo — beam border, NO text ── */}
+          <Link to="hero" smooth={true} duration={500} className="cursor-pointer">
+            <div className="logo-beam-wrapper" style={{ width: 42, height: 42 }}>
+              <div className="logo-beam-layer" />
+              <div className="logo-beam-inner" style={{ width: 38, height: 38, background: "var(--c-bg)" }}>
+                <img
+                  src="/dg-logo.png"
+                  alt="DG Logo"
+                  style={{ width: 38, height: 38, objectFit: "contain", borderRadius: 14, padding: 2 }}
+                />
+              </div>
+            </div>
           </Link>
 
-          {/* ── Desktop Nav — animated pill border ── */}
+          {/* ── Desktop Nav — simple pill, no beam ── */}
           <div className="hidden md:block">
             <div className="nav-pill-wrapper">
-              {/* Spinning gradient layer — creates the animated border */}
-              <div className="nav-pill-spinner" />
-              {/* Content layer on top */}
               <div className="nav-pill-inner">
                 {navLinks.map((link) => (
                   <Link
@@ -61,36 +60,42 @@ export default function Navbar() {
                     offset={-64}
                     spy={true}
                     activeClass="active-link"
-                    className="nav-link-hover group px-4 py-2 text-sm cursor-pointer rounded-full"
+                    className="nav-link-hover group px-3.5 py-2 text-sm cursor-pointer rounded-full relative"
                     style={{ color: "var(--c-m70)" }}
                   >
                     {link.label}
-                    <span className="absolute bottom-0 left-0 h-[2px] w-full rounded-full bg-gradient-to-r from-[#00828F] to-[#E9B769] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
                   </Link>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* ── Right controls ── */}
+          {/* ── Right: Resume button (desktop) + hamburger (mobile) ── */}
           <div className="flex items-center gap-2">
-            {/* Sun / Moon toggle with gradient border on hover */}
-            <button
-              onClick={toggleTheme}
-              title={theme === "dark" ? "Switch to Light" : "Switch to Dark"}
-              className="theme-toggle-btn w-9 h-9 flex items-center justify-center rounded-full"
-              style={{
-                color: theme === "dark" ? "#E9B769" : "#00828F",
-              }}
-            >
-              {theme === "dark" ? <FaSun size={15} /> : <FaMoon size={15} />}
-            </button>
-
-            {/* Mobile hamburger */}
+            {onOpenResume && (
+              <div className="hidden md:block">
+                <button
+                  onClick={onOpenResume}
+                  className="es-btn-beam cursor-pointer"
+                >
+                  <span
+                    className="es-btn-inner px-4 py-2 text-xs font-semibold"
+                    style={{
+                      backgroundColor: "var(--c-card)",
+                      color: "var(--c-text1)",
+                    }}
+                  >
+                    <FaFileAlt size={12} className="text-[#E9B769]" />
+                    Resume
+                  </span>
+                </button>
+              </div>
+            )}
             <button
               className="md:hidden transition-colors"
               style={{ color: "var(--c-m70)" }}
               onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Toggle Menu"
             >
               {menuOpen ? <HiX size={24} /> : <HiMenuAlt3 size={24} />}
             </button>
@@ -113,13 +118,29 @@ export default function Navbar() {
                 duration={500}
                 offset={-64}
                 onClick={() => setMenuOpen(false)}
-                className="nav-link-hover group py-2 px-3 rounded-md cursor-pointer text-sm"
+                className="nav-link-hover group py-2 px-3 rounded-md cursor-pointer text-sm relative"
                 style={{ color: "var(--c-m70)" }}
               >
                 {link.label}
-                <span className="absolute bottom-1 left-3 h-[2px] w-[calc(100%-1.5rem)] rounded-full bg-gradient-to-r from-[#00828F] to-[#E9B769] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
               </Link>
             ))}
+            {onOpenResume && (
+              <button
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenResume();
+                }}
+                className="mt-2 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold border"
+                style={{
+                  borderColor: "rgba(0,130,143,0.45)",
+                  backgroundColor: "rgba(0,130,143,0.14)",
+                  color: "var(--c-text1)",
+                }}
+              >
+                <FaFileAlt size={13} className="text-[#E9B769]" />
+                Request Resume
+              </button>
+            )}
           </div>
         </div>
       )}
